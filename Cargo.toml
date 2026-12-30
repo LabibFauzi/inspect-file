@@ -1,0 +1,60 @@
+[package]
+name = "inspect-file"
+version = "0.1.0"
+edition = "2024"
+description = "Lihat isi, metadata, dan potensi bahaya sebuah file sebelum dibuka"
+default-run = "inspect-file"
+
+[lib]
+name = "inspect_file"
+path = "src/lib.rs"
+
+[[bin]]
+name = "inspect-file"
+path = "src/main.rs"
+required-features = ["desktop"]
+
+[[bin]]
+name = "inspect-file-cli"
+path = "src/bin/inspect-file-cli.rs"
+
+[features]
+default = ["desktop"]
+# Tampilan desktop. Matikan dengan --no-default-features untuk versi terminal saja.
+desktop = ["dep:eframe", "dep:rfd"]
+
+[dependencies]
+eframe = { version = "0.38", optional = true, default-features = false, features = ["glow", "default_fonts", "system_fonts", "clipboard", "links", "accesskit", "x11", "wayland"] }
+rfd = { version = "0.18", optional = true }
+goblin = "0.10"
+zip = { version = "9", default-features = false, features = ["deflate"] }
+flate2 = "1"
+cfb = "0.17"
+kamadak-exif = "0.6"
+imagesize = "0.15"
+lofty = "0.26"
+sha2 = "0.11"
+memchr = "2"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Security_Authorization",
+    "Win32_Security_Cryptography",
+    "Win32_Security_Cryptography_Catalog",
+    "Win32_Security_Cryptography_Sip",
+    "Win32_Security_WinTrust",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Time",
+] }
+
+# Tanpa ini, sidik jari dan pencocokan pola terasa lambat saat pengembangan.
+[profile.dev]
+opt-level = 1
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
